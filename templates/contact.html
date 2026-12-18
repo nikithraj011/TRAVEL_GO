@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Contact – TravelGo{% endblock %}
+{% block content %}
+<section class="page-banner"><div class="container"><h1>Contact us</h1><p>Questions about a trip? We usually reply within 24 hours.</p></div></section>
+<section class="section">
+  <div class="container contact-layout">
+    <form method="post" class="panel" novalidate data-validate>
+      <h2>Send us a message</h2>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-row">
+        <div class="form-group"><label for="name">Full name</label>
+          <input id="name" name="name" value="{{ form.name }}" maxlength="100" required data-rules="required|min:2"><small class="field-error"></small></div>
+        <div class="form-group"><label for="email">Email</label>
+          <input id="email" name="email" type="email" value="{{ form.email }}" maxlength="120" required data-rules="required|email"><small class="field-error"></small></div>
+      </div>
+      <div class="form-group"><label for="subject">Subject</label>
+        <input id="subject" name="subject" value="{{ form.subject }}" maxlength="150" required data-rules="required|min:3"><small class="field-error"></small></div>
+      <div class="form-group"><label for="message">Message</label>
+        <textarea id="message" name="message" rows="6" maxlength="2000" required data-rules="required|min:10">{{ form.message }}</textarea><small class="field-error"></small></div>
+      <button class="btn btn-primary btn-lg" type="submit">Send message</button>
+    </form>
+
+    <aside class="panel contact-info">
+      <h2>Contact details</h2>
+      <ul class="plain-list">
+        <li><strong>Address</strong><br>12 Residency Road, Bengaluru, Karnataka, India</li>
+        <li><strong>Phone</strong><br><a href="tel:+7975967198">+7975967198</a></li>
+        <li><strong>Email</strong><br><a href="mailto:nikith@travelgo.com">nikith@travelgo.com</a></li>
+        <li><strong>Hours</strong><br>Mon–Sat, 9:00 AM – 6:00 PM IST</li>
+      </ul>
+      <h3>Follow us</h3>
+      <div class="social social-dark">
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">in</a>
+        <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">X</a>
+        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube">▶</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

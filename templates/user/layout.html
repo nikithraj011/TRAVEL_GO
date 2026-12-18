@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+{% block content %}
+{% set ep = request.endpoint or '' %}
+<section class="page-banner slim"><div class="container"><h1>{% block heading %}My account{% endblock %}</h1></div></section>
+<section class="section">
+  <div class="container">
+    <nav class="tabs" aria-label="Account">
+      <a href="{{ url_for('bookings.dashboard') }}" class="{{ 'active' if ep == 'bookings.dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('bookings.my_bookings') }}" class="{{ 'active' if ep in ('bookings.my_bookings', 'bookings.booking_detail') }}">My bookings</a>
+      <a href="{{ url_for('bookings.profile') }}" class="{{ 'active' if ep == 'bookings.profile' }}">Profile</a>
+    </nav>
+    {% block user_content %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

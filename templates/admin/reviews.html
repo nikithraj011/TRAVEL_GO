@@ -1,0 +1,24 @@
+{% extends 'admin/base.html' %}
+{% block title %}Reviews{% endblock %}
+{% block heading %}Package reviews{% endblock %}
+{% block content %}
+<div class="panel">
+  {% if reviews %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Package</th><th>Reviewer</th><th>Rating</th><th>Comment</th><th>Date</th><th>Actions</th></tr></thead><tbody>
+    {% for r in reviews %}
+      <tr>
+        <td data-label="Package">{{ r.package_name or 'Deleted package' }}</td><td data-label="Reviewer">{{ r.reviewer_name }}</td>
+        <td data-label="Rating"><span class="rating">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span></td>
+        <td data-label="Comment">{{ r.comment or '—' }}</td><td data-label="Date">{{ r.created_at|date_fmt }}</td>
+        <td data-label="Actions" class="actions">
+          <form method="post" action="{{ url_for('admin.delete_review', review_id=r.id) }}" class="inline-form" data-confirm="Delete this review?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% include '_pager.html' %}
+  {% else %}<div class="empty-state small"><p>No reviews yet.</p></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Admin{% endblock %} – TravelGo Admin</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body">
+  {% set ep = request.endpoint or '' %}
+  <aside class="sidebar" id="sidebar">
+    <a href="{{ url_for('admin.dashboard') }}" class="logo logo-light"><span class="logo-mark">✈</span>Travel<span>Go</span> <em>Admin</em></a>
+    <nav aria-label="Admin">
+      <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if ep == 'admin.dashboard' }}">📊 Dashboard</a>
+      <a href="{{ url_for('admin.bookings') }}" class="{{ 'active' if ep in ('admin.bookings','admin.booking_detail') }}">🧾 Bookings</a>
+      <a href="{{ url_for('admin.destinations') }}" class="{{ 'active' if ep in ('admin.destinations','admin.add_destination','admin.edit_destination') }}">🏝️ Destinations</a>
+      <a href="{{ url_for('admin.packages') }}" class="{{ 'active' if ep in ('admin.packages','admin.add_package','admin.edit_package') }}">🎒 Packages</a>
+      <a href="{{ url_for('admin.users') }}" class="{{ 'active' if ep in ('admin.users','admin.user_detail') }}">👥 Users</a>
+      <a href="{{ url_for('admin.reviews') }}" class="{{ 'active' if ep == 'admin.reviews' }}">⭐ Reviews</a>
+      <a href="{{ url_for('admin.messages') }}" class="{{ 'active' if ep == 'admin.messages' }}">✉️ Messages</a>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="{{ url_for('main.index') }}" target="_blank" rel="noopener">View website ↗</a>
+      <form method="post" action="{{ url_for('admin.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-light btn-sm btn-block">Log out</button>
+      </form>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="admin-main">
+    <header class="topbar">
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+      <h1>{% block heading %}Admin{% endblock %}</h1>
+      <span class="topbar-user">Administrator</span>
+    </header>
+    {% include '_flash.html' %}
+    <div class="admin-content">{% block content %}{% endblock %}</div>
+  </div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
+</body>
+</html>

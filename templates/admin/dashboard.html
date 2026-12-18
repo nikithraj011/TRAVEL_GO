@@ -1,0 +1,52 @@
+{% extends 'admin/base.html' %}
+{% from 'admin/_status_form.html' import quick_actions %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="stat-grid stat-grid-6">
+  <a class="stat stat-link" href="{{ url_for('admin.users') }}"><span>Registered users</span><strong>{{ stats.users }}</strong></a>
+  <a class="stat stat-link" href="{{ url_for('admin.destinations') }}"><span>Destinations</span><strong>{{ stats.destinations }}</strong></a>
+  <a class="stat stat-link" href="{{ url_for('admin.packages') }}"><span>Travel packages</span><strong>{{ stats.packages }}</strong></a>
+  <a class="stat stat-link" href="{{ url_for('admin.bookings') }}"><span>Total bookings</span><strong>{{ stats.bookings }}</strong></a>
+  <a class="stat stat-link stat-warning" href="{{ url_for('admin.bookings', status='Pending') }}"><span>Pending bookings</span><strong>{{ stats.pending }}</strong></a>
+  <a class="stat stat-link stat-success" href="{{ url_for('admin.bookings', status='Confirmed') }}"><span>Confirmed bookings</span><strong>{{ stats.confirmed }}</strong></a>
+</div>
+
+{% if stats.cancel_requests or stats.new_messages %}
+<div class="alert-strip">
+  {% if stats.cancel_requests %}<a href="{{ url_for('admin.bookings', status='Cancellation Requested') }}">⚠ {{ stats.cancel_requests }} cancellation request{{ '' if stats.cancel_requests == 1 else 's' }} waiting</a>{% endif %}
+  {% if stats.new_messages %}<a href="{{ url_for('admin.messages', status='New') }}">✉ {{ stats.new_messages }} new message{{ '' if stats.new_messages == 1 else 's' }}</a>{% endif %}
+</div>
+{% endif %}
+
+<div class="panel">
+  <div class="panel-head"><h2>Recent bookings</h2><a href="{{ url_for('admin.bookings') }}">View all</a></div>
+  {% if recent_bookings %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Reference</th><th>Customer</th><th>Package</th><th>Travel date</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for b in recent_bookings %}
+      <tr>
+        <td data-label="Reference"><a href="{{ url_for('admin.booking_detail', booking_id=b.id) }}">{{ b.booking_reference }}</a></td>
+        <td data-label="Customer">{{ b.customer_name }}</td><td data-label="Package">{{ b.package_name }}</td>
+        <td data-label="Travel date">{{ b.travel_date|date_fmt }}</td><td data-label="Total">{{ b.total_price|inr }}</td>
+        <td data-label="Status"><span class="status status-{{ b.booking_status|status_class }}">{{ b.booking_status }}</span></td>
+        <td data-label="Actions" class="actions">{{ quick_actions(b, '/admin/') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="muted">No bookings yet.</p>{% endif %}
+</div>
+
+<div class="panel">
+  <div class="panel-head"><h2>Latest messages</h2><a href="{{ url_for('admin.messages') }}">View all</a></div>
+  {% if recent_messages %}
+  <ul class="msg-list">
+    {% for m in recent_messages %}
+    <li><div><strong>{{ m.subject }}</strong><small> from {{ m.name }} • {{ m.created_at|date_fmt }}</small><p>{{ m.message|truncate(120) }}</p></div>
+      <span class="status status-{{ m.status|status_class }}">{{ m.status }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No messages yet.</p>{% endif %}
+</div>
+{% endblock %}

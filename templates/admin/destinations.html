@@ -1,0 +1,33 @@
+{% extends 'admin/base.html' %}
+{% block title %}Destinations{% endblock %}
+{% block heading %}Destinations{% endblock %}
+{% block content %}
+<div class="panel">
+  <form class="toolbar" method="get" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search destinations" aria-label="Search destinations">
+    <button class="btn btn-primary btn-sm" type="submit">Search</button>
+    {% if q %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin.destinations') }}">Clear</a>{% endif %}
+    <a class="btn btn-accent btn-sm push-right" href="{{ url_for('admin.add_destination') }}">+ Add destination</a>
+  </form>
+  {% if destinations %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Image</th><th>Name</th><th>Location</th><th>Country</th><th>Packages</th><th>Actions</th></tr></thead><tbody>
+    {% for d in destinations %}
+      <tr>
+        <td data-label="Image"><img class="thumb" src="{{ img(d.image, 'destinations') }}" alt=""></td>
+        <td data-label="Name"><strong>{{ d.name }}</strong></td><td data-label="Location">{{ d.location }}</td><td data-label="Country">{{ d.country }}</td>
+        <td data-label="Packages">{{ d.package_count }}</td>
+        <td data-label="Actions" class="actions">
+          <a class="btn btn-outline btn-sm" href="{{ url_for('admin.edit_destination', dest_id=d.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('admin.delete_destination', dest_id=d.id) }}" class="inline-form"
+                data-confirm="Delete {{ d.name }}? Its {{ d.package_count }} package(s) will also be deleted.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% include '_pager.html' %}
+  {% else %}<div class="empty-state small"><p>No destinations found.</p></div>{% endif %}
+</div>
+{% endblock %}

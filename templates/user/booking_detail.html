@@ -1,0 +1,39 @@
+{% extends 'user/layout.html' %}
+{% block title %}Booking {{ booking.booking_reference }} – TravelGo{% endblock %}
+{% block heading %}Booking details{% endblock %}
+{% block user_content %}
+<div class="panel narrow-panel">
+  <div class="panel-head">
+    <div><small class="muted">Booking reference</small><h2>{{ booking.booking_reference }}</h2></div>
+    <span class="status status-{{ booking.booking_status|status_class }} status-lg">{{ booking.booking_status }}</span>
+  </div>
+
+  {% if booking.booking_status == 'Pending' %}<div class="notice">Your reservation request is waiting for confirmation from our team.</div>
+  {% elif booking.booking_status == 'Confirmed' %}<div class="notice notice-success">Your booking is confirmed. Our team will contact you with travel documents and next steps.</div>
+  {% elif booking.booking_status == 'Rejected' %}<div class="notice notice-danger">Sorry, we could not accommodate this request. Please contact us or try another date.</div>
+  {% elif booking.booking_status == 'Cancellation Requested' %}<div class="notice">Your cancellation request is being reviewed by our team.</div>{% endif %}
+
+  <dl class="info-rows">
+    <dt>Destination</dt><dd>{{ booking.destination_name }}</dd>
+    <dt>Package</dt><dd>{{ booking.package_name }}{% if booking.package_id %} – <a href="{{ url_for('packages.package_detail', package_id=booking.package_id) }}">view package</a>{% endif %}</dd>
+    {% if booking.duration %}<dt>Duration</dt><dd>{{ booking.duration }} days / {{ booking.duration - 1 }} nights</dd>{% endif %}
+    <dt>Travel date</dt><dd>{{ booking.travel_date|date_fmt('%A, %d %B %Y') }}</dd>
+    <dt>Travelers</dt><dd>{{ booking.number_of_travelers }}</dd>
+    <dt>Total (estimated)</dt><dd><strong>{{ booking.total_price|inr }}</strong></dd>
+    <dt>Traveller</dt><dd>{{ booking.customer_name }}<br>{{ booking.email }} • {{ booking.phone }}</dd>
+    <dt>Special requests</dt><dd>{{ booking.special_requests or 'None' }}</dd>
+    <dt>Requested on</dt><dd>{{ booking.created_at|date_fmt('%d %b %Y, %I:%M %p') }}</dd>
+  </dl>
+
+  <div class="btn-row">
+    <a class="btn btn-outline" href="{{ url_for('bookings.my_bookings') }}">Back to bookings</a>
+    {% if can_cancel %}
+    <form method="post" action="{{ url_for('bookings.cancel_booking', reference=booking.booking_reference) }}" class="inline-form"
+          data-confirm="{{ 'Cancel this reservation request?' if booking.booking_status == 'Pending' else 'Request cancellation of this confirmed booking?' }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger" type="submit">{{ 'Cancel booking' if booking.booking_status == 'Pending' else 'Request cancellation' }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

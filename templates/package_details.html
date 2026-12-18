@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}{{ package.package_name }} – TravelGo{% endblock %}
+{% block meta_description %}{{ package.description|truncate(150) }}{% endblock %}
+{% block content %}
+<section class="detail-hero" style="--hero-img: url('{{ package_img(package) }}')">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ url_for('packages.package_list') }}">Packages</a> /
+      <a href="{{ url_for('destinations.destination_detail', dest_id=package.destination_id) }}">{{ package.destination_name }}</a>
+    </nav>
+    <h1>{{ package.package_name }}</h1>
+    <p>📍 {{ package.destination_location }} &nbsp;•&nbsp; 🕒 {{ package.duration }} Days / {{ package.duration - 1 }} Nights &nbsp;•&nbsp; {{ package.category }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container detail-layout">
+    <div class="detail-main">
+      <img class="detail-img" src="{{ package_img(package) }}" alt="{{ package.package_name }}">
+      <h2>About this package</h2>
+      <p>{{ package.description }}</p>
+
+      {% set days = package.itinerary|lines %}
+      {% if days %}
+      <h2>Day-wise itinerary</h2>
+      <ol class="timeline">
+        {% for line in days %}
+          {% set head, _, body = line.partition(' - ') %}
+          {% set label, _, title = head.partition(': ') %}
+          <li><span class="timeline-day">{{ label }}</span><div><h3>{{ title or head }}</h3>{% if body %}<p>{{ body }}</p>{% endif %}</div></li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+
+      <div class="two-col">
+        <div>
+          <h2>Included</h2>
+          <ul class="tick-list">{% for i in package.inclusions|lines %}<li>{{ i }}</li>{% endfor %}</ul>
+        </div>
+        <div>
+          <h2>Not included</h2>
+          <ul class="cross-list">{% for i in package.exclusions|lines %}<li>{{ i }}</li>{% endfor %}</ul>
+        </div>
+      </div>
+
+      <h2>Stay and travel</h2>
+      <dl class="info-rows">
+        <dt>Accommodation</dt><dd>{{ package.accommodation or 'Details shared at confirmation.' }}</dd>
+        <dt>Transportation</dt><dd>{{ package.transportation or 'Details shared at confirmation.' }}</dd>
+        <dt>Best time to visit</dt><dd>{{ package.destination_best_time or 'See the destination guide.' }} <a href="{{ url_for('destinations.destination_detail', dest_id=package.destination_id) }}">{{ package.destination_name }} guide</a></dd>
+      </dl>
+
+      <h2 id="reviews">Traveller reviews</h2>
+      {% if package.review_count %}<p class="rating-summary"><span class="rating">★ {{ package.avg_rating }}</span> average from {{ package.review_count }} review{{ '' if package.review_count == 1 else 's' }}</p>{% endif %}
+      {% for r in reviews %}
+        <article class="review">
+          <header><strong>{{ r.reviewer_name }}</strong><span class="rating">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span><small>{{ r.created_at|date_fmt }}</small></header>
+          {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+        </article>
+      {% else %}<p class="muted">No reviews yet.</p>{% endfor %}
+
+      {% if can_review %}
+      <form method="post" action="{{ url_for('packages.submit_review', package_id=package.id) }}" class="panel review-form">
+        <h3>{{ 'Update your review' if my_review else 'Write a review' }}</h3>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group"><label for="rating">Rating</label>
+          <select id="rating" name="rating" required>
+            {% for n in range(5, 0, -1) %}<option value="{{ n }}" {{ 'selected' if my_review and my_review.rating == n }}>{{ '★' * n }}{{ '☆' * (5 - n) }} ({{ n }})</option>{% endfor %}
+          </select></div>
+        <div class="form-group"><label for="comment">Your experience <span class="optional">(optional)</span></label>
+          <textarea id="comment" name="comment" rows="3" maxlength="1000">{{ my_review.comment if my_review and my_review.comment else '' }}</textarea></div>
+        <button class="btn btn-primary" type="submit">Save review</button>
+      </form>
+      {% elif is_logged_in %}<p class="note">Reviews can be written by travellers with a confirmed booking for this package.</p>
+      {% else %}<p class="note"><a href="{{ url_for('auth.login', next=request.path) }}">Log in</a> to review packages you have travelled on.</p>{% endif %}
+    </div>
+
+    <aside class="detail-side">
+      <div class="info-box sticky">
+        <p class="price-big"><strong>{{ package.price|inr }}</strong> <small>per person</small></p>
+        <ul class="plain-list">
+          <li>🕒 {{ package.duration }} days / {{ package.duration - 1 }} nights</li>
+          <li>📍 {{ package.destination_name }}</li>
+          <li>🏷️ {{ package.category }}</li>
+        </ul>
+        <a class="btn btn-accent btn-block btn-lg" href="{{ url_for('bookings.book', package=package.id) }}">Book Now</a>
+        <p class="note">This sends a reservation request. Our team confirms availability; no payment is taken online.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

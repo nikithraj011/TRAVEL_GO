@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import destination_card, package_card %}
+{% block title %}TravelGo – Explore the World with TravelGo{% endblock %}
+{% block content %}
+<section class="hero">
+  <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"
+         poster="{{ url_for('static', filename='images/banners/hero.svg') }}">
+    <source src="{{ url_for('static', filename='videos/hero.mp4') }}" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+
+  <div class="container hero-inner">
+    <br><br>
+    <h1>Explore the World with TravelGo</h1>
+    
+  </div>
+</section>
+
+    <form class="search-box" action="{{ url_for('main.search') }}" method="get" role="search">
+      <div class="search-field">
+        <label for="searchType">Search in</label>
+        <select id="searchType" name="type">
+          <option value="destinations">Destinations</option>
+          <option value="packages">Travel packages</option>
+        </select>
+      </div>
+      <div class="search-field grow">
+        <label for="searchQ">Where do you want to go?</label>
+        <input id="searchQ" name="q" type="search" placeholder="e.g. Goa, honeymoon, Dubai" maxlength="80" list="destList">
+        <datalist id="destList">{% for d in all_destinations %}<option value="{{ d.name }}">{% endfor %}</datalist>
+      </div>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Featured destinations</h2>
+      <p>Places our travellers love most, from Himalayan hill stations to tropical islands.</p>
+    </div>
+    <div class="grid grid-3">
+      {% for d in destinations %}{{ destination_card(d) }}{% endfor %}
+    </div>
+    <div class="center mt"><a href="{{ url_for('destinations.destination_list') }}" class="btn btn-outline">See all {{ stats.destinations }} destinations</a></div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <h2>Popular travel packages</h2>
+      <p>Stays, transfers and sightseeing bundled with clear pricing and a day-wise itinerary.</p>
+    </div>
+    <div class="grid grid-3">
+      {% for p in packages %}{{ package_card(p) }}{% endfor %}
+    </div>
+    <div class="center mt"><a href="{{ url_for('packages.package_list') }}" class="btn btn-outline">Browse all {{ stats.packages }} packages</a></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Why choose TravelGo</h2><p>Planning a trip should feel easy. Here is what we focus on.</p></div>
+    <div class="grid grid-4">
+      <div class="feature"><span class="feature-icon">💰</span><h3>Clear pricing</h3><p>Per-person prices, inclusions and exclusions are listed upfront, with no hidden surprises.</p></div>
+      <div class="feature"><span class="feature-icon">🗺️</span><h3>Day-wise itineraries</h3><p>Know what each day looks like before you request a booking.</p></div>
+      <div class="feature"><span class="feature-icon">📋</span><h3>Easy booking management</h3><p>Track the status of every reservation and cancel eligible bookings from your dashboard.</p></div>
+      <div class="feature"><span class="feature-icon">🤝</span><h3>Human support</h3><p>Our team confirms every request and answers questions through the contact form.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><h2>What travellers say</h2><p>Sample feedback for demonstration purposes.</p></div>
+    <div class="grid grid-3">
+      <figure class="testimonial"><blockquote>The Kerala houseboat package was exactly as described. Booking and tracking it from the dashboard was effortless.</blockquote><figcaption><span class="avatar">P</span><div><strong>Priya Nair</strong><small>Kochi</small></div></figcaption></figure>
+      <figure class="testimonial"><blockquote>We compared three Manali packages side by side and picked the best budget. The itinerary helped us plan leave days.</blockquote><figcaption><span class="avatar">R</span><div><strong>Rahul Verma</strong><small>Delhi</small></div></figcaption></figure>
+      <figure class="testimonial"><blockquote>Our Dubai family trip ran smoothly. The team confirmed the request quickly and answered all our visa questions.</blockquote><figcaption><span class="avatar">S</span><div><strong>Sana Sheikh</strong><small>Hyderabad</small></div></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container cta-inner">
+    <div>
+      <h2>Ready for your next trip?</h2>
+      <p>Create a free account, choose a package and send your reservation request today.</p>
+    </div>
+    <div class="btn-row">
+      {% if is_logged_in %}
+        <a href="{{ url_for('packages.package_list') }}" class="btn btn-accent btn-lg">Choose a package</a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-accent btn-lg">Create free account</a>
+        <a href="{{ url_for('packages.package_list') }}" class="btn btn-light btn-lg">View packages</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

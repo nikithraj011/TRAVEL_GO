@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Reservation request received – TravelGo{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container narrow">
+    <div class="panel confirm">
+      <div class="confirm-icon">✓</div>
+      <h1>Reservation request received</h1>
+      <p>Thank you, {{ booking.customer_name }}. Your request is <strong>pending</strong> until our team confirms availability.</p>
+      <div class="ref-box"><small>Booking reference</small><strong>{{ booking.booking_reference }}</strong></div>
+      <dl class="info-rows">
+        <dt>Package</dt><dd>{{ booking.package_name }} ({{ booking.destination_name }})</dd>
+        <dt>Travel date</dt><dd>{{ booking.travel_date|date_fmt }}</dd>
+        <dt>Travelers</dt><dd>{{ booking.number_of_travelers }}</dd>
+        <dt>Estimated total</dt><dd><strong>{{ booking.total_price|inr }}</strong></dd>
+        <dt>Status</dt><dd><span class="status status-{{ booking.booking_status|status_class }}">{{ booking.booking_status }}</span></dd>
+      </dl>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="{{ url_for('bookings.booking_detail', reference=booking.booking_reference) }}">View booking</a>
+        <a class="btn btn-outline" href="{{ url_for('bookings.dashboard') }}">Go to dashboard</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

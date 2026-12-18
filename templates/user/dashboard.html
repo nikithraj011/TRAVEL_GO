@@ -1,0 +1,68 @@
+{% extends 'user/layout.html' %}
+{% block title %}Dashboard – TravelGo{% endblock %}
+{% block heading %}Welcome, {{ user.full_name.split()[0] }}!{% endblock %}
+{% block user_content %}
+<div class="stat-grid">
+  <div class="stat"><span>Total bookings</span><strong>{{ bookings|length }}</strong></div>
+  <div class="stat"><span>Upcoming trips</span><strong>{{ upcoming|length }}</strong></div>
+  <div class="stat"><span>Previous bookings</span><strong>{{ previous|length }}</strong></div>
+</div>
+
+<div class="dash-grid">
+  <div>
+    <div class="panel">
+      <div class="panel-head"><h2>Upcoming trips</h2><a class="btn btn-accent btn-sm" href="{{ url_for('packages.package_list') }}">Book a new trip</a></div>
+      {% if upcoming %}
+        <ul class="trip-list">
+          {% for b in upcoming %}
+          <li>
+            <div class="date-chip"><strong>{{ b.travel_date.strftime('%d') }}</strong><span>{{ b.travel_date.strftime('%b %Y') }}</span></div>
+            <div class="trip-info">
+              <h3>{{ b.package_name }}</h3>
+              <p>{{ b.destination_name }} • {{ b.number_of_travelers }} traveler{{ '' if b.number_of_travelers == 1 else 's' }} • Ref {{ b.booking_reference }}</p>
+            </div>
+            <span class="status status-{{ b.booking_status|status_class }}">{{ b.booking_status }}</span>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('bookings.booking_detail', reference=b.booking_reference) }}">View</a>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state small"><p>You have no upcoming trips yet.</p><a class="btn btn-primary btn-sm" href="{{ url_for('packages.package_list') }}">Browse packages</a></div>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Previous and closed bookings</h2></div>
+      {% if previous %}
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Reference</th><th>Package</th><th>Travel date</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for b in previous %}
+          <tr><td data-label="Reference">{{ b.booking_reference }}</td><td data-label="Package">{{ b.package_name }}</td>
+              <td data-label="Travel date">{{ b.travel_date|date_fmt }}</td>
+              <td data-label="Status"><span class="status status-{{ b.booking_status|status_class }}">{{ b.booking_status }}</span></td>
+              <td><a href="{{ url_for('bookings.booking_detail', reference=b.booking_reference) }}">Details</a></td></tr>
+        {% endfor %}
+        </tbody></table></div>
+      {% else %}<p class="muted">Completed, cancelled or rejected bookings will appear here.</p>{% endif %}
+    </div>
+  </div>
+
+  <aside>
+    <div class="panel profile-card">
+      <span class="avatar avatar-lg">{{ user.full_name[0]|upper }}</span>
+      <h2>{{ user.full_name }}</h2>
+      <dl class="info-rows compact">
+        <dt>Email</dt><dd>{{ user.email }}</dd>
+        <dt>Phone</dt><dd>{{ user.phone }}</dd>
+        <dt>Member since</dt><dd>{{ user.created_at|date_fmt }}</dd>
+      </dl>
+      <a class="btn btn-outline btn-block" href="{{ url_for('bookings.profile') }}">Update profile</a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-ghost btn-block" type="submit">Log out</button>
+      </form>
+    </div>
+  </aside>
+</div>
+{% endblock %}

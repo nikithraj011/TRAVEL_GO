@@ -1,0 +1,39 @@
+{% extends 'admin/base.html' %}
+{% block title %}Messages{% endblock %}
+{% block heading %}Contact messages{% endblock %}
+{% block content %}
+<div class="panel">
+  <form class="toolbar" method="get" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search messages" aria-label="Search messages">
+    <select name="status" aria-label="Filter by status"><option value="">All</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}</select>
+    <button class="btn btn-primary btn-sm" type="submit">Filter</button>
+    {% if q or status %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin.messages') }}">Clear</a>{% endif %}
+  </form>
+  {% if messages %}
+  <ul class="msg-list">
+    {% for m in messages %}
+    <li>
+      <details>
+        <summary><strong>{{ m.subject }}</strong> <small>{{ m.name }} • {{ m.created_at|date_fmt }}</small>
+          <span class="status status-{{ m.status|status_class }}">{{ m.status }}</span></summary>
+        <div class="msg-body">
+          <p><a href="mailto:{{ m.email }}?subject=Re: {{ m.subject|urlencode }}">{{ m.email }}</a></p>
+          <p class="pre">{{ m.message }}</p>
+          <div class="btn-row">
+            <form method="post" action="{{ url_for('admin.update_message_status', message_id=m.id) }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="filter" value="{{ status }}">
+              <select name="status" aria-label="Message status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == m.status }}>{{ s }}</option>{% endfor %}</select>
+              <button class="btn btn-primary btn-sm" type="submit">Update status</button></form>
+            <form method="post" action="{{ url_for('admin.delete_message', message_id=m.id) }}" class="inline-form" data-confirm="Delete this message?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
+          </div>
+        </div>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% include '_pager.html' %}
+  {% else %}<div class="empty-state small"><p>No messages found.</p></div>{% endif %}
+</div>
+{% endblock %}

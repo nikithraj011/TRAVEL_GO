@@ -1,0 +1,29 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ user.full_name }}{% endblock %}
+{% block heading %}User details{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head"><h2>{{ user.full_name }}</h2>
+    <span class="status status-{{ 'success' if user.is_active else 'muted' }}">{{ 'Active' if user.is_active else 'Deactivated' }}</span></div>
+  <dl class="info-rows">
+    <dt>User ID</dt><dd>{{ user.id }}</dd><dt>Email</dt><dd>{{ user.email }}</dd><dt>Phone</dt><dd>{{ user.phone }}</dd>
+    <dt>Registered</dt><dd>{{ user.created_at|date_fmt('%d %b %Y, %I:%M %p') }}</dd>
+  </dl>
+  <div class="btn-row">
+    <a class="btn btn-outline" href="{{ url_for('admin.users') }}">Back to users</a>
+    <form method="post" action="{{ url_for('admin.toggle_user', user_id=user.id) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary" type="submit">{{ 'Deactivate account' if user.is_active else 'Activate account' }}</button></form>
+  </div>
+</div>
+<div class="panel">
+  <div class="panel-head"><h2>Bookings ({{ bookings|length }})</h2></div>
+  {% if bookings %}
+  <div class="table-wrap"><table class="table"><thead><tr><th>Reference</th><th>Package</th><th>Travel date</th><th>Total</th><th>Status</th></tr></thead><tbody>
+    {% for b in bookings %}<tr><td data-label="Reference"><a href="{{ url_for('admin.booking_detail', booking_id=b.id) }}">{{ b.booking_reference }}</a></td>
+      <td data-label="Package">{{ b.package_name }}</td><td data-label="Travel date">{{ b.travel_date|date_fmt }}</td><td data-label="Total">{{ b.total_price|inr }}</td>
+      <td data-label="Status"><span class="status status-{{ b.booking_status|status_class }}">{{ b.booking_status }}</span></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="muted">This user has no bookings.</p>{% endif %}
+</div>
+{% endblock %}

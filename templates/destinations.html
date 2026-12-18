@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import destination_card %}
+{% block title %}Destinations – TravelGo{% endblock %}
+{% block content %}
+<section class="page-banner">
+  <div class="container"><h1>Popular destinations</h1><p>Search and filter our collection of tourist favourites.</p></div>
+</section>
+<section class="section">
+  <div class="container">
+    <form class="filter-bar" method="get" action="{{ url_for('destinations.destination_list') }}" role="search">
+      <div class="filter-item grow"><label for="q">Search</label>
+        <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search by name or place" maxlength="80"></div>
+      <div class="filter-item"><label for="country">Country</label>
+        <select id="country" name="country">
+          <option value="">All countries</option>
+          {% for c in countries %}<option value="{{ c }}" {{ 'selected' if c == country }}>{{ c }}</option>{% endfor %}
+        </select></div>
+      <button class="btn btn-primary" type="submit">Apply</button>
+      {% if q or country %}<a class="btn btn-ghost" href="{{ url_for('destinations.destination_list') }}">Clear</a>{% endif %}
+    </form>
+
+    {% if destinations %}
+      <p class="result-count">{{ pg.total }} destination{{ '' if pg.total == 1 else 's' }} found</p>
+      <div class="grid grid-3">{% for d in destinations %}{{ destination_card(d) }}{% endfor %}</div>
+      {% include '_pager.html' %}
+    {% else %}
+      <div class="empty-state"><h2>No destinations match your search</h2><p>Try a different name or clear the filters.</p>
+        <a class="btn btn-primary" href="{{ url_for('destinations.destination_list') }}">Show all destinations</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import package_card %}
+{% block title %}{{ destination.name }} – TravelGo{% endblock %}
+{% block meta_description %}{{ destination.short_description }}{% endblock %}
+{% block content %}
+<section class="detail-hero" style="--hero-img: url('{{ img(destination.image, 'destinations') }}')">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('destinations.destination_list') }}">Destinations</a> / {{ destination.name }}</nav>
+    <h1>{{ destination.name }}</h1>
+    <p>📍 {{ destination.location }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container detail-layout">
+    <div class="detail-main">
+      <img class="detail-img" src="{{ img(destination.image, 'destinations') }}" alt="{{ destination.name }} landscape">
+      <h2>Overview</h2>
+      <p>{{ destination.description }}</p>
+
+      {% set attractions = destination.attractions|lines %}
+      {% if attractions %}
+      <h2>Popular attractions</h2>
+      <ul class="tick-list cols-2">{% for a in attractions %}<li>{{ a }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    <aside class="detail-side">
+      <div class="info-box">
+        <h3>Quick facts</h3>
+        <dl>
+          <dt>Location</dt><dd>{{ destination.location }}</dd>
+          <dt>Country</dt><dd>{{ destination.country }}</dd>
+          {% if destination.best_time_to_visit %}<dt>Best time to visit</dt><dd>{{ destination.best_time_to_visit }}</dd>{% endif %}
+          {% if destination.travel_info %}<dt>Travel information</dt><dd>{{ destination.travel_info }}</dd>{% endif %}
+        </dl>
+        {% if packages %}<a href="#packages" class="btn btn-accent btn-block">See packages from {{ packages[0].price|inr }}</a>{% endif %}
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section section-alt" id="packages">
+  <div class="container">
+    <div class="section-head"><h2>Packages for {{ destination.name }}</h2></div>
+    {% if packages %}
+      <div class="grid grid-3">{% for p in packages %}{{ package_card(p) }}{% endfor %}</div>
+    {% else %}
+      <div class="empty-state"><h3>No packages yet</h3><p>We are preparing packages for this destination. Please check back soon or contact us for a custom plan.</p>
+        <a class="btn btn-primary" href="{{ url_for('contact.contact') }}">Contact us</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

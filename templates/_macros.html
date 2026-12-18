@@ -1,0 +1,43 @@
+{% macro destination_card(d) %}
+<article class="card dest-card">
+  <a class="card-img" href="{{ url_for('destinations.destination_detail', dest_id=d.id) }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ img(d.image, 'destinations') }}" alt="" loading="lazy">
+    {% if d.min_price %}<span class="price-tag">From {{ d.min_price|inr }}</span>{% endif %}
+  </a>
+  <div class="card-body">
+    <h3>{{ d.name }}</h3>
+    <p class="meta">📍 {{ d.location }}</p>
+    <p>{{ d.short_description }}</p>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('destinations.destination_detail', dest_id=d.id) }}">View Details</a>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro package_card(p) %}
+<article class="card pkg-card">
+  <a class="card-img" href="{{ url_for('packages.package_detail', package_id=p.id) }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ package_img(p) }}" alt="" loading="lazy">
+    <span class="badge badge-accent">{{ p.category }}</span>
+  </a>
+  <div class="card-body">
+    <p class="meta">📍 {{ p.destination_name }} &nbsp;•&nbsp; 🕒 {{ p.duration }} Days / {{ p.duration - 1 }} Nights{% if p.review_count %} &nbsp;•&nbsp; <span class="rating">★ {{ p.avg_rating }}</span> ({{ p.review_count }}){% endif %}</p>
+    <h3>{{ p.package_name }}</h3>
+    <p>{{ p.description|truncate(100) }}</p>
+    {% set inc = p.inclusions|lines %}
+    {% if inc %}
+    <ul class="chips">
+      {% for item in inc[:3] %}<li>{{ item|truncate(28) }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    <div class="card-foot">
+      <div class="price"><strong>{{ p.price|inr }}</strong><small>per person</small></div>
+      <div class="btn-row">
+        <a class="btn btn-outline btn-sm" href="{{ url_for('packages.package_detail', package_id=p.id) }}">View Details</a>
+        <a class="btn btn-accent btn-sm" href="{{ url_for('bookings.book', package=p.id) }}">Book Now</a>
+      </div>
+    </div>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro field_error(name) %}<small class="field-error" data-error-for="{{ name }}"></small>{% endmacro %}

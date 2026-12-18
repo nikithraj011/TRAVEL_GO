@@ -1,0 +1,31 @@
+{% extends 'admin/base.html' %}
+{% from 'admin/_status_form.html' import quick_actions %}
+{% block title %}{{ booking.booking_reference }}{% endblock %}
+{% block heading %}Booking {{ booking.booking_reference }}{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head"><h2>Booking details</h2><span class="status status-{{ booking.booking_status|status_class }} status-lg">{{ booking.booking_status }}</span></div>
+  <dl class="info-rows">
+    <dt>Reference</dt><dd>{{ booking.booking_reference }}</dd>
+    <dt>Destination</dt><dd>{{ booking.destination_name }}</dd>
+    <dt>Package</dt><dd>{{ booking.package_name }}{% if not booking.package_id %} <small class="muted">(package was deleted)</small>{% endif %}</dd>
+    <dt>Travel date</dt><dd>{{ booking.travel_date|date_fmt('%A, %d %B %Y') }}</dd>
+    <dt>Travelers</dt><dd>{{ booking.number_of_travelers }}</dd>
+    <dt>Total price</dt><dd><strong>{{ booking.total_price|inr }}</strong></dd>
+    <dt>Customer</dt><dd>{{ booking.customer_name }}<br>{{ booking.email }}<br>{{ booking.phone }}</dd>
+    <dt>Account</dt><dd>{% if booking.user_id %}<a href="{{ url_for('admin.user_detail', user_id=booking.user_id) }}">{{ booking.account_name }}</a>{% else %}<span class="muted">Account deleted</span>{% endif %}</dd>
+    <dt>Special requests</dt><dd>{{ booking.special_requests or 'None' }}</dd>
+    <dt>Created</dt><dd>{{ booking.created_at|date_fmt('%d %b %Y, %I:%M %p') }}</dd>
+  </dl>
+  <div class="btn-row">{{ quick_actions(booking, '/admin/bookings/' ~ booking.id) }}</div>
+</div>
+
+<form method="post" action="{{ url_for('admin.update_booking_status', booking_id=booking.id) }}" class="panel inline-panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="back" value="/admin/bookings/{{ booking.id }}">
+  <label for="status">Update booking status</label>
+  <select id="status" name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == booking.booking_status }}>{{ s }}</option>{% endfor %}</select>
+  <button class="btn btn-primary" type="submit">Update status</button>
+  <a class="btn btn-ghost" href="{{ url_for('admin.bookings') }}">Back to bookings</a>
+</form>
+{% endblock %}

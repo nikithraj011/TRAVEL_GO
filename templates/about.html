@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}About – TravelGo{% endblock %}
+{% block content %}
+<section class="page-banner"><div class="container"><h1>About TravelGo</h1><p>One place to discover, compare and request your next trip.</p></div></section>
+
+<section class="section">
+  <div class="container narrow">
+    <h2>Who we are</h2>
+    <p>TravelGo is an online travel-planning and booking platform. Travellers can explore popular destinations, compare packages with clear day-wise itineraries, and send reservation requests, then follow every booking from a personal dashboard. Our administrators manage destinations, packages, bookings and customer queries from a dedicated control panel.</p>
+    
+</section>
+
+<section class="section section-alt">
+  <div class="container grid grid-2">
+    <div class="feature feature-lg"><span class="feature-icon">🎯</span><h3>Our mission</h3><p>To make travel planning simple and transparent by putting destinations, prices and itineraries in one easy-to-use place.</p></div>
+    <div class="feature feature-lg"><span class="feature-icon">🔭</span><h3>Our vision</h3><p>To become a trusted travel companion for every traveller who wants well-organised, memorable and fairly priced trips.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Project objectives</h2></div>
+    <ul class="tick-list cols-2 narrow">
+      <li>Provide a centralised platform to discover destinations and packages.</li>
+      <li>Let users compare packages by budget, duration and category.</li>
+      <li>Offer secure registration, login and session handling.</li>
+      <li>Store users, bookings and messages reliably in MySQL.</li>
+      <li>Give administrators full control over content and bookings.</li>
+      <li>Deliver a responsive design for mobile, tablet and desktop.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><h2>Why choose TravelGo</h2></div>
+    <div class="grid grid-4">
+      <div class="feature"><span class="feature-icon">💰</span><h3>Transparent prices</h3><p>Per-person pricing with inclusions and exclusions.</p></div>
+      <div class="feature"><span class="feature-icon">🔒</span><h3>Secure accounts</h3><p>Passwords are hashed and forms are CSRF-protected.</p></div>
+      <div class="feature"><span class="feature-icon">📱</span><h3>Works everywhere</h3><p>A responsive layout for phones, tablets and desktops.</p></div>
+      <div class="feature"><span class="feature-icon">🧾</span><h3>Honest booking flow</h3><p>Bookings are reservation requests confirmed by our team.</p></div>
+    </div>
+    <div class="center mt"><a class="btn btn-primary btn-lg" href="{{ url_for('packages.package_list') }}">Find your package</a></div>
+  </div>
+</section>
+{% endblock %}

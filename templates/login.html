@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Login – TravelGo{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="auth-card">
+    <h1>Welcome back</h1>
+    <p class="auth-sub">Log in to view your bookings and send new reservation requests.</p>
+    <form method="post" novalidate data-validate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" value="{{ email }}" autocomplete="email" required data-rules="required|email">
+        <small class="field-error"></small>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required data-rules="required">
+        <small class="field-error"></small>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">Log in</button>
+    </form>
+    <p class="auth-alt">New to TravelGo? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

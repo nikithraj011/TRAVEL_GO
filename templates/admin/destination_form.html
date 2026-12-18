@@ -1,0 +1,35 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} destination{% endblock %}
+{% block heading %}{{ 'Edit' if editing else 'Add' }} destination{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="panel" novalidate data-validate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-row">
+    <div class="form-group"><label for="name">Name</label>
+      <input id="name" name="name" value="{{ destination.name or '' }}" maxlength="100" required data-rules="required|min:2"><small class="field-error"></small></div>
+    <div class="form-group"><label for="location">Location</label>
+      <input id="location" name="location" value="{{ destination.location or '' }}" maxlength="150" placeholder="e.g. Goa, India" required data-rules="required"><small class="field-error"></small></div>
+    <div class="form-group"><label for="country">Country</label>
+      <input id="country" name="country" value="{{ destination.country or '' }}" maxlength="80" required data-rules="required"><small class="field-error"></small></div>
+  </div>
+  <div class="form-group"><label for="short_description">Short description <span class="optional">(shown on cards, max 255)</span></label>
+    <input id="short_description" name="short_description" value="{{ destination.short_description or '' }}" maxlength="255" required data-rules="required"><small class="field-error"></small></div>
+  <div class="form-group"><label for="description">Full description</label>
+    <textarea id="description" name="description" rows="5" required data-rules="required|min:20">{{ destination.description or '' }}</textarea><small class="field-error"></small></div>
+  <div class="form-row">
+    <div class="form-group"><label for="attractions">Popular attractions <span class="optional">(one per line)</span></label>
+      <textarea id="attractions" name="attractions" rows="5">{{ destination.attractions or '' }}</textarea></div>
+    <div class="form-group"><label for="travel_info">Travel information</label>
+      <textarea id="travel_info" name="travel_info" rows="5">{{ destination.travel_info or '' }}</textarea></div>
+  </div>
+  <div class="form-group"><label for="best_time_to_visit">Best time to visit</label>
+    <input id="best_time_to_visit" name="best_time_to_visit" value="{{ destination.best_time_to_visit or '' }}" maxlength="255"></div>
+  <div class="form-group"><label for="image">Destination image <span class="optional">(PNG, JPG, WEBP or GIF, max 4 MB)</span></label>
+    {% if editing and destination.image %}<div class="current-image"><img class="thumb thumb-lg" src="{{ img(destination.image, 'destinations') }}" alt="Current image"><small>Current image – upload a new file to replace it.</small></div>{% endif %}
+    <input id="image" name="image" type="file" accept=".png,.jpg,.jpeg,.webp,.gif" data-max-mb="4"><small class="field-error"></small></div>
+  <div class="btn-row">
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if editing else 'Add destination' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin.destinations') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

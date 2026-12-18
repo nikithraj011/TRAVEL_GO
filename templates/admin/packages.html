@@ -1,0 +1,32 @@
+{% extends 'admin/base.html' %}
+{% block title %}Packages{% endblock %}
+{% block heading %}Travel packages{% endblock %}
+{% block content %}
+<div class="panel">
+  <form class="toolbar" method="get" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search packages or destinations" aria-label="Search packages">
+    <button class="btn btn-primary btn-sm" type="submit">Search</button>
+    {% if q %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin.packages') }}">Clear</a>{% endif %}
+    <a class="btn btn-accent btn-sm push-right" href="{{ url_for('admin.add_package') }}">+ Add package</a>
+  </form>
+  {% if packages %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Image</th><th>Package</th><th>Destination</th><th>Category</th><th>Duration</th><th>Price / person</th><th>Actions</th></tr></thead><tbody>
+    {% for p in packages %}
+      <tr>
+        <td data-label="Image"><img class="thumb" src="{{ package_img(p) }}" alt=""></td>
+        <td data-label="Package"><strong>{{ p.package_name }}</strong></td><td data-label="Destination">{{ p.destination_name }}</td>
+        <td data-label="Category">{{ p.category }}</td><td data-label="Duration">{{ p.duration }}D / {{ p.duration - 1 }}N</td><td data-label="Price">{{ p.price|inr }}</td>
+        <td data-label="Actions" class="actions">
+          <a class="btn btn-outline btn-sm" href="{{ url_for('admin.edit_package', package_id=p.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('admin.delete_package', package_id=p.id) }}" class="inline-form" data-confirm="Delete package {{ p.package_name }}? Past bookings keep their records.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-danger btn-sm" type="submit">Delete</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% include '_pager.html' %}
+  {% else %}<div class="empty-state small"><p>No packages found.</p></div>{% endif %}
+</div>
+{% endblock %}

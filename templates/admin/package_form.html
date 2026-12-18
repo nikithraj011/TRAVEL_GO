@@ -1,0 +1,49 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} package{% endblock %}
+{% block heading %}{{ 'Edit' if editing else 'Add' }} package{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="panel" novalidate data-validate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-row">
+    <div class="form-group"><label for="package_name">Package name</label>
+      <input id="package_name" name="package_name" value="{{ package.package_name or '' }}" maxlength="150" required data-rules="required|min:3"><small class="field-error"></small></div>
+    <div class="form-group"><label for="destination_id">Destination</label>
+      <select id="destination_id" name="destination_id" required data-rules="required">
+        <option value="">Select destination</option>
+        {% for d in destinations %}<option value="{{ d.id }}" {{ 'selected' if package.destination_id == d.id }}>{{ d.name }}</option>{% endfor %}
+      </select><small class="field-error"></small></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label for="category">Category</label>
+      <input id="category" name="category" list="catList" value="{{ package.category or '' }}" maxlength="50" placeholder="Honeymoon, Family, Adventure…" required data-rules="required">
+      <datalist id="catList"><option>Honeymoon</option><option>Family</option><option>Adventure</option><option>Luxury</option><option>Heritage</option></datalist><small class="field-error"></small></div>
+    <div class="form-group"><label for="duration">Duration (days)</label>
+      <input id="duration" name="duration" type="number" min="1" max="60" value="{{ package.duration or '' }}" required data-rules="required|int:1:60"><small class="hint">Nights are calculated automatically (days − 1).</small><small class="field-error"></small></div>
+    <div class="form-group"><label for="price">Price per person (₹)</label>
+      <input id="price" name="price" type="number" min="1" step="0.01" value="{{ package.price or '' }}" required data-rules="required|positive"><small class="field-error"></small></div>
+  </div>
+  <div class="form-group"><label for="description">Description</label>
+    <textarea id="description" name="description" rows="3" required data-rules="required|min:20">{{ package.description or '' }}</textarea><small class="field-error"></small></div>
+  <div class="form-group"><label for="itinerary">Day-wise itinerary <span class="optional">(one day per line, format: Day 1: Title - details)</span></label>
+    <textarea id="itinerary" name="itinerary" rows="7" placeholder="Day 1: Arrival - Transfer to hotel and relax.">{{ package.itinerary or '' }}</textarea></div>
+  <div class="form-row">
+    <div class="form-group"><label for="inclusions">Included services <span class="optional">(one per line)</span></label>
+      <textarea id="inclusions" name="inclusions" rows="6">{{ package.inclusions or '' }}</textarea></div>
+    <div class="form-group"><label for="exclusions">Excluded services <span class="optional">(one per line)</span></label>
+      <textarea id="exclusions" name="exclusions" rows="6">{{ package.exclusions or '' }}</textarea></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label for="accommodation">Accommodation</label>
+      <input id="accommodation" name="accommodation" value="{{ package.accommodation or '' }}" maxlength="255"></div>
+    <div class="form-group"><label for="transportation">Transportation</label>
+      <input id="transportation" name="transportation" value="{{ package.transportation or '' }}" maxlength="255"></div>
+  </div>
+  <div class="form-group"><label for="image">Package image <span class="optional">(optional; the destination image is used if empty)</span></label>
+    {% if editing and package.image %}<div class="current-image"><img class="thumb thumb-lg" src="{{ img(package.image, 'packages') }}" alt="Current image"></div>{% endif %}
+    <input id="image" name="image" type="file" accept=".png,.jpg,.jpeg,.webp,.gif" data-max-mb="4"><small class="field-error"></small></div>
+  <div class="btn-row">
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if editing else 'Add package' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin.packages') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

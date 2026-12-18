@@ -1,0 +1,8 @@
+/* Login / register / admin login */
+.auth-page { min-height: calc(100vh - 72px); display: grid; place-items: center; padding: 2.5rem 1rem;
+  background: linear-gradient(160deg, rgba(18,59,93,.88), rgba(52,152,219,.65)), url("../images/banners/hero.svg") center/cover no-repeat, var(--primary); }
+.auth-card { width: min(480px, 100%); background: #fff; border-radius: 22px; padding: clamp(1.6rem, 4vw, 2.5rem); box-shadow: var(--shadow-lg); }
+.auth-card h1 { font-size: 1.8rem; margin-bottom: .3rem; }
+.auth-sub { color: var(--muted); margin-bottom: 1.6rem; }
+.auth-alt { text-align: center; margin: 1.4rem 0 0; color: var(--muted); }
+.auth-card .form-row > .form-group { min-width: 160px; }

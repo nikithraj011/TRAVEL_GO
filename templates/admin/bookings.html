@@ -1,0 +1,36 @@
+{% extends 'admin/base.html' %}
+{% from 'admin/_status_form.html' import quick_actions %}
+{% block title %}Bookings{% endblock %}
+{% block heading %}Bookings{% endblock %}
+{% block content %}
+<div class="panel">
+  <form class="toolbar" method="get" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search reference, name, email, package" aria-label="Search bookings">
+    <select name="status" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary btn-sm" type="submit">Filter</button>
+    {% if q or status %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin.bookings') }}">Clear</a>{% endif %}
+  </form>
+  {% if bookings %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Reference</th><th>Customer</th><th>Package</th><th>Travel date</th><th>Travelers</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    {% for b in bookings %}
+      <tr>
+        <td data-label="Reference"><a href="{{ url_for('admin.booking_detail', booking_id=b.id) }}"><strong>{{ b.booking_reference }}</strong></a></td>
+        <td data-label="Customer">{{ b.customer_name }}<br><small class="muted">{{ b.email }}</small></td>
+        <td data-label="Package">{{ b.package_name }}<br><small class="muted">{{ b.destination_name }}</small></td>
+        <td data-label="Travel date">{{ b.travel_date|date_fmt }}</td><td data-label="Travelers">{{ b.number_of_travelers }}</td><td data-label="Total">{{ b.total_price|inr }}</td>
+        <td data-label="Status"><span class="status status-{{ b.booking_status|status_class }}">{{ b.booking_status }}</span></td>
+        <td data-label="Actions" class="actions">
+          <a class="btn btn-outline btn-sm" href="{{ url_for('admin.booking_detail', booking_id=b.id) }}">View</a>
+          {{ quick_actions(b, '/admin/bookings') }}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% include '_pager.html' %}
+  {% else %}<div class="empty-state small"><p>No bookings found.</p></div>{% endif %}
+</div>
+{% endblock %}

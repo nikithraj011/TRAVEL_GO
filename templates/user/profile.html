@@ -1,0 +1,32 @@
+{% extends 'user/layout.html' %}
+{% block title %}Profile – TravelGo{% endblock %}
+{% block heading %}My profile{% endblock %}
+{% block user_content %}
+<div class="grid grid-2">
+  <form method="post" class="panel" novalidate data-validate>
+    <h2>Personal information</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="profile">
+    <div class="form-group"><label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" value="{{ user.full_name }}" maxlength="100" required data-rules="required|min:2"><small class="field-error"></small></div>
+    <div class="form-group"><label for="email">Email address</label>
+      <input id="email" value="{{ user.email }}" disabled><small class="hint">Email cannot be changed. Contact support if you need to update it.</small></div>
+    <div class="form-group"><label for="phone">Phone number</label>
+      <input id="phone" name="phone" type="tel" value="{{ user.phone }}" maxlength="20" required data-rules="required|phone"><small class="field-error"></small></div>
+    <button class="btn btn-primary" type="submit">Save changes</button>
+  </form>
+
+  <form method="post" class="panel" novalidate data-validate>
+    <h2>Change password</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="password">
+    <div class="form-group"><label for="current_password">Current password</label>
+      <input id="current_password" name="current_password" type="password" autocomplete="current-password" required data-rules="required"><small class="field-error"></small></div>
+    <div class="form-group"><label for="new_password">New password</label>
+      <input id="new_password" name="new_password" type="password" autocomplete="new-password" required data-rules="required|password"><small class="hint">8+ characters with a letter and a number.</small><small class="field-error"></small></div>
+    <div class="form-group"><label for="confirm_password">Confirm new password</label>
+      <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required data-rules="required|match:new_password"><small class="field-error"></small></div>
+    <button class="btn btn-primary" type="submit">Update password</button>
+  </form>
+</div>
+{% endblock %}
